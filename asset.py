@@ -54,23 +54,22 @@ class Asset(object):
         ImageFile.LOAD_TRUNCATED_IMAGES = True
         im = Image.open(io.BytesIO(content))
 
-        # If we have an alpha channel, it must be removed.
-        if im.mode in ("RGBA", "P"):
+        # Convert image to RGB
+        if im.mode != "RGB":
             im = im.convert("RGB")
 
         im = im.resize(self.dimensions)
 
+        # Max image size is observed to be 100KiB
+        img = jpeg_under(im, 100 * 1024)
         if s3:
-            img = io.BytesIO()
-            im.save(img, "jpeg", subsampling="4:2:0", progressive=False)
-            self.upload_to_s3(img.getvalue())
-
+            self.upload_to_s3(img)
             if self.always_save:
                 with open(self.asset_path(), "wb") as f:
-                    f.write(img.getvalue())
+                    f.write(img)
         else:
-            # These defaults are required for the Wii to read an JPEG.
-            im.save(self.asset_path(), "jpeg", subsampling="4:2:0", progressive=False)
+            with open(self.asset_path(), "wb") as f:
+                f.write(img)
 
     def delete(self):
         if s3:
@@ -94,3 +93,33 @@ class Asset(object):
 
     def remove_from_s3(self):
         s3.delete_object(Bucket=config.r2_bucket_name, Key=self.s3_path())
+
+
+def jpeg_under(im: Image.Image, max_size: int) -> bytes:
+    """Takes an Image.Image object, and returns the largest possible jpeg under the specified max_size."""
+    min_quality = 1
+    max_quality = 95
+    best = None
+
+    # Binary search to find the best possible quality
+    while min_quality <= max_quality:
+        quality = (min_quality + max_quality) // 2
+        buffer = io.BytesIO()
+        im.save(
+            buffer,
+            "jpeg",
+            quality=quality,
+            subsampling="4:2:0",
+            progressive=False,
+            optimize=True,
+        )
+        if buffer.tell() > max_size:
+            max_quality = quality - 1
+        else:
+            best = buffer.getvalue()
+            min_quality = quality + 1
+
+    if not best:
+        raise ValueError("Unable to fit beneath max size.")
+
+    return best
