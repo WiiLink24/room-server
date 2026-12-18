@@ -5,6 +5,7 @@ Revises: a61cc98911a3
 Create Date: 2026-12-17 21:44:29.953717
 
 """
+
 import logging
 import pathlib
 
@@ -12,8 +13,8 @@ from alembic import op
 import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
-revision = '1c483fa5979a'
-down_revision = 'a61cc98911a3'
+revision = "1c483fa5979a"
+down_revision = "a61cc98911a3"
 branch_labels = None
 depends_on = None
 
@@ -27,17 +28,13 @@ def upgrade():
     # Video content IDs are padded to 16 digits with trailing zeros; the
     # We need to make them end in 1 so they can be in widescreen. Only touch IDs still ending
     # in 0 so rows already in the new format are left alone.
-    rows = op.get_bind().execute(
-        sa.text(
-            """
+    rows = op.get_bind().execute(sa.text("""
             UPDATE intro_info
             SET cnt_id = cnt_id + 1
             WHERE cnt_type = 'Video'
               AND cnt_id % 10 = 0
             RETURNING cnt_id - 1 AS old_id, cnt_id AS new_id
-            """
-        )
-    ).fetchall()
+            """)).fetchall()
 
     # Rename the movie files on disk to match their new IDs.
     for old_id, new_id in rows:
