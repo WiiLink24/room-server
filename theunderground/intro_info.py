@@ -106,7 +106,7 @@ def add_intro_info():
 
         # Wii Room requires video content id's to be 16 characters long.
         if intro_db.cnt_type == ContentTypes.Video:
-            intro_db.cnt_id = int(str(intro_db.cnt_id).ljust(16, "0"))
+            intro_db.cnt_id = int(f"1{intro_db.cnt_id:014d}1")
             db.session.add(intro_db)
             db.session.commit()
 
