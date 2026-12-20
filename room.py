@@ -1,3 +1,5 @@
+from datetime import timedelta
+from redis import Redis
 import boto3
 from flask import Flask
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -29,8 +31,15 @@ app.config["SQLALCHEMY_DATABASE_URI"] = config.db_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SECRET_KEY"] = config.secret_key
 app.config["OIDC_CLIENT_SECRETS"] = config.oidc_client_secrets_json
-app.config["OIDC_SCOPES"] = "openid profile"
+app.config["OIDC_SCOPES"] = "openid profile offline_access"
 app.config["OIDC_OVERWRITE_REDIRECT_URI"] = config.oidc_redirect_uri
+app.config["SESSION_TYPE"] = "redis"
+app.config["SESSION_REDIS"] = Redis(
+    host=config.redis_host, password=config.redis_password
+)
+app.config["SESSION_PERMANENT"] = True
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+app.config["SESSION_USE_SIGNER"] = True
 
 # Ensure DB tables are created.
 # Importing models must occur after the DB is instantiated.
