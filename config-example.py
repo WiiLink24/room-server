@@ -31,7 +31,7 @@ url1_cdn_url = "http://url1.videos.wiilink24.com"
 ds_rsa_key_path = ""
 
 # Redis configuration
-redis_host = "localhost:6379"
+redis_host = "localhost"
 redis_password = ""
 
 # OpenID Connect configuration
