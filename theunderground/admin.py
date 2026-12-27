@@ -1,4 +1,5 @@
 from flask import url_for, flash, render_template, session
+from flask_session import Session
 from werkzeug.utils import redirect
 from flask_oidc import OpenIDConnect
 from first import conf_first_bin_xml
@@ -7,6 +8,7 @@ import config
 import traceback
 
 oidc = OpenIDConnect(app)
+Session(app)
 
 
 @app.context_processor
@@ -45,9 +47,7 @@ def login():
 @oidc.require_login
 def logout():
     oidc.logout()
-    response = redirect(config.oidc_logout_url)
-    response.set_cookie("session", expires=0)
-    return response
+    return redirect(config.oidc_logout_url)
 
 
 @app.route("/theunderground/admin")

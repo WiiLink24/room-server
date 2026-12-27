@@ -1,4 +1,4 @@
-FROM python:3.10-alpine
+FROM python:3.15.3-alpine3.25
 
 RUN adduser -D server
 WORKDIR /home/server
@@ -17,6 +17,6 @@ USER server
 # Finally, copy the entire source.
 COPY . .
 
-ENV FLASK_APP room.py
+ENV FLASK_APP=room.py
 EXPOSE 5000
 ENTRYPOINT ["gunicorn", "-b", ":5000", "--access-logfile", "-", "--error-logfile", "-", "room:app"]
