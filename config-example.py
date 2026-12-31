@@ -2,7 +2,7 @@
 # copy of config.py to match the new options once committed to master.
 
 # Primary config for room-server
-db_url = "postgresql://username:password@localhost/database_name"
+db_url = "postgresql+psycopg2://username:password@localhost/database_name"
 
 # Used as the base domain within first.bin.
 # To resolve to 127.0.0.1, feel free to use "dev.wiilink24.com".
