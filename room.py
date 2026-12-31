@@ -38,7 +38,7 @@ app.config["SESSION_REDIS"] = Redis(
     host=config.redis_host, password=config.redis_password
 )
 app.config["SESSION_PERMANENT"] = True
-app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=3)
 app.config["SESSION_USE_SIGNER"] = True
 
 # Ensure DB tables are created.
